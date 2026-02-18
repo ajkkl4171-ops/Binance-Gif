@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binance Gift Cards - Login & Shop</title>
+    <style>
+        :root {
+            --binance-yellow: #FCD535;
+            --binance-black: #1E2329;
+            --binance-gray: #474D57;
+            --text-white: #EAECEF;
+            --bg-dark: #181A20;
+            --input-bg: #2B3139;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--binance-black);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--binance-gray);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--binance-yellow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .cart-btn {
+            background: transparent;
+            border: 1px solid var(--binance-yellow);
+            color: var(--binance-yellow);
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .auth-btn {
+            background-color: var(--binance-gray);
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .user-info {
+            display: none; /* Se muestra al loguearse */
+            color: var(--binance-yellow);
+            font-weight: bold;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: red;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        /* PRODUCTOS */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background-color: var(--binance-black);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid #2B3139;
+            transition: transform 0.2s;
+        }
+
+        .card:hover { transform: translateY(-5px); border-color: var(--binance-yellow); }
+        .card h3 { color: var(--binance-yellow); margin-bottom: 10px; }
+        .crypto-amount { font-size: 2rem; font-weight: bold; margin: 10px 0; }
+        .price-mxn { color: #0ECB81; font-size: 1.2rem; margin-bottom: 20px; }
+
+        .btn-buy {
+            background-color: var(--binance-yellow);
+            color: var(--binance-black);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* MODALES (LOGIN Y CARRITO) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--binance-black);
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--binance-gray);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px; right: 15px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* FORMULARIOS LOGIN/REGISTRO */
+        .auth-form input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background-color: var(--input-bg);
+            border: 1px solid var(--binance-gray);
+            color: white;
+            border-radius: 4px;
+            box-sizing: border-box; /* Para que el padding no rompa el ancho */
+        }
+
+        .auth-form button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--binance-yellow);
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .switch-auth {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #888;
+            cursor: pointer;
+        }
+        .switch-auth:hover { color: var(--binance-yellow); }
+
+        /* DATOS BANCARIOS */
+        .bank-details {
+            background: #2B3139;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid var(--binance-yellow);
+        }
+        .highlight { color: var(--binance-yellow); font-weight: bold; }
+        
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <svg width="25" height="25" viewBox="0 0 32 32" fill="none"><path d="M16 0L8.6 7.4L16 14.8L23.4 7.4L16 0Z" fill="#F0B90B"/><path d="M16 32L23.4 24.6L16 17.2L8.6 24.6L16 32Z" fill="#F0B90B"/><path d="M7.4 8.6L0 16L7.4 23.4L14.8 16L7.4 8.6Z" fill="#F0B90B"/><path d="M24.6 8.6L17.2 16L24.6 23.4L32 16L24.6 8.6Z" fill="#F0B90B"/></svg>
+            BINANCE GIFT
+        </div>
+        <div class="header-controls">
+            <div id="user-display" class="user-info">
+                <span id="username-span">Usuario</span> | 
+                <span style="font-size:0.8rem; cursor:pointer; color:white;" onclick="logout()">Salir</span>
+            </div>
+            
+            <button id="login-trigger" class="auth-btn" onclick="openAuthModal('login')">Entrar</button>
+
+            <button class="cart-btn" onclick="openCart()">
+                CARRO <span id="cart-counter" class="cart-badge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 style="color: var(--binance-yellow); text-align: center;">Tienda P2P Oficial</h2>
+        <div class="products-grid" id="grid"></div>
+    </div>
+
+    <div class="modal-overlay" id="authModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('authModal')">&times;</button>
+            
+            <div id="login-form" class="auth-form">
+                <h2 style="color:var(--binance-yellow)">Iniciar Sesión</h2>
+                <input type="email" id="login-email" placeholder="Correo Electrónico">
+                <input type="password" id="login-pass" placeholder="Contraseña">
+                <button onclick="login()">ENTRAR</button>
+                <div class="switch-auth" onclick="toggleAuthMode('register')">¿No tienes cuenta? Regístrate aquí</div>
+            </div>
+
+            <div id="register-form" class="auth-form" style="display:none;">
+                <h2 style="color:var(--binance-yellow)">Crear Cuenta</h2>
+                <input type="email" id="reg-email" placeholder="Correo Electrónico">
+                <input type="password" id="reg-pass" placeholder="Crear Contraseña">
+                <button onclick="register()">REGISTRARSE</button>
+                <div class="switch-auth" onclick="toggleAuthMode('login')">¿Ya tienes cuenta? Inicia sesión</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('paymentModal')">&times;</button>
+            <h2>Tu Pedido</h2>
+            <div id="cart-items-container" style="max-height: 200px; overflow-y:auto; border-bottom:1px solid #333; margin-bottom:10px;"></div>
+            
+            <div style="text-align: right; font-size: 1.2rem; margin: 15px 0;">
+                Total: <span id="final-total" style="color: var(--binance-yellow);">$0 MXN</span>
+            </div>
+
+            <button id="btn-checkout" class="btn-buy" onclick="processCheckout()">PROCEDER AL PAGO</button>
+
+            <div id="payment-info" style="display:none;">
+                <h3 style="color: var(--binance-yellow); margin-bottom:5px;">Transferir a:</h3>
+                <div class="bank-details">
+                    <p>BANCO: <span class="highlight">NVIO</span></p>
+                    <p>TITULAR: <span class="highlight">Francisco</span></p>
+                    <p>CUENTA: <span class="highlight">710969000183315124</span></p>
+                </div>
+                <button onclick="sendWhatsApp()" class="btn-whatsapp">Enviar Comprobante (WhatsApp)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURACIÓN DATOS
+        const BANK_DATA = {
+            banco: "NVIO", titular: "Francisco", cuenta: "710969000183315124", whatsapp: "12296558023"
+        };
+
+        // ESTADO GLOBAL
+        let cart = [];
+        let currentUser = null; // null = no logueado
+
+        // INICIO
+        window.onload = function() {
+            renderProducts();
+            checkSession();
+        };
+
+        // --- LÓGICA DE PRODUCTOS ---
+        const products = [
+            { usd: 15, mxn: 100 }, { usd: 30, mxn: 200 },
+            { usd: 45, mxn: 300 }, { usd: 60, mxn: 400 },
+            { usd: 75, mxn: 500 }, { usd: 150, mxn: 1000 }
+        ];
+
+        function renderProducts() {
+            const grid = document.getElementById('grid');
+            products.forEach(p => {
+                const el = document.createElement('div');
+                el.className = 'card';
+                el.innerHTML = `
+                    <h3>Gift Card Binance</h3>
+                    <div class="crypto-amount">${p.usd} USDT</div>
+                    <div class="price-mxn">$${p.mxn} MXN</div>
+                    <button class="btn-buy" onclick="addToCart(${p.usd}, ${p.mxn})">Agregar</button>
+                `;
+                grid.appendChild(el);
+            });
+        }
+
+        function addToCart(usd, mxn) {
+            cart.push({ usd, mxn });
+            document.getElementById('cart-counter').innerText = cart.length;
+        }
+
+        // --- LÓGICA DE LOGIN / REGISTRO (SIMULADA) ---
+        
+        function checkSession() {
+            const storedUser = localStorage.getItem('activeSession');
+            if (storedUser) {
+                currentUser = storedUser;
+                updateHeaderAuth(true);
+            }
+        }
+
+        function register() {
+            const email = document.getElementById('reg-email').value;
+            const pass = document.getElementById('reg-pass').value;
+
+            if(!email || !pass) return alert("Llena todos los campos");
+
+            // Guardar usuario en LocalStorage (Simulando DB)
+            localStorage.setItem('user_' + email, pass);
+            alert("Registro exitoso. Ahora inicia sesión.");
+            toggleAuthMode('login');
+        }
+
+        function login() {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            
+            const storedPass = localStorage.getItem('user_' + email);
+
+            if(storedPass === pass) {
+                currentUser = email;
+                localStorage.setItem('activeSession', email);
+                updateHeaderAuth(true);
+                closeModal('authModal');
+            } else {
+                alert("Correo o contraseña incorrectos (o no estás registrado)");
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('activeSession');
+            updateHeaderAuth(false);
+            window.location.reload(); // Recargar para limpiar todo
+        }
+
+        function updateHeaderAuth(isLoggedIn) {
+            if(isLoggedIn) {
+                document.getElementById('login-trigger').style.display = 'none';
+                document.getElementById('user-display').style.display = 'block';
+                document.getElementById('username-span').innerText = currentUser;
+            } else {
+                document.getElementById('login-trigger').style.display = 'block';
+                document.getElementById('user-display').style.display = 'none';
+            }
+        }
+
+        // --- MODALES Y FLUIDEZ ---
+
+        function openAuthModal(mode) {
+            document.getElementById('authModal').style.display = 'flex';
+            toggleAuthMode(mode);
+        }
+
+        function toggleAuthMode(mode) {
+            if(mode === 'login') {
+                document.getElementById('login-form').style.display = 'block';
+                document.getElementById('register-form').style.display = 'none';
+            } else {
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('register-form').style.display = 'block';
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // --- LÓGICA DEL CARRITO Y PAGO ---
+
+        function openCart() {
+            if(cart.length === 0) return alert("Carrito vacío");
+            
+            // Renderizar items
+            const container = document.getElementById('cart-items-container');
+            container.innerHTML = '';
+            let total = 0;
+            cart.forEach(item => {
+                total += item.mxn;
+                container.innerHTML += `<div style="display:flex; justify-content:space-between; margin:5px 0;">
+                    <span>${item.usd} USDT</span><span>$${item.mxn}</span></div>`;
+            });
+            document.getElementById('final-total').innerText = `$${total} MXN`;
+            
+            // Resetear vista de pago
+            document.getElementById('payment-info').style.display = 'none';
+            document.getElementById('btn-checkout').style.display = 'block';
+            
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        function processCheckout() {
+            // AQUÍ ESTÁ EL BLOQUEO: Si no hay usuario, manda al login
+            if(!currentUser) {
+                alert("Debes iniciar sesión o registrarte para ver los datos bancarios.");
+                closeModal('paymentModal');
+                openAuthModal('register');
+                return;
+            }
+            
+            // Si está logueado, muestra el banco
+            document.getElementById('btn-checkout').style.display = 'none';
+            document.getElementById('payment-info').style.display = 'block';
+        }
+
+        function sendWhatsApp() {
+            let total = 0;
+            let itemsText = "";
+            cart.forEach(item => { total += item.mxn; itemsText += `- ${item.usd} USDT%0A`; });
+            
+            const msg = `Hola Francisco, soy ${currentUser}.%0AConfirmo mi pedido:%0A${itemsText}%0ATotal: $${total} MXN.%0AEnvío comprobante a NVIO.`;
+            window.open(`https://wa.me/${BANK_DATA.whatsapp}?text=${msg}`, '_blank');
+        }
+
+    </script>
+</body>
+</html>
